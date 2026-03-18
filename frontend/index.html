@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asset Portal | Secure Login</title>
+    <link rel="stylesheet" href="css/style.css?v=2.2">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="login-body">
+    <div class="login-glass">
+        <div class="logo-icon" style="margin: 0 auto 2rem; width: 80px; height: 80px; border-radius: 20px;">
+            <i data-lucide="shield-check" style="width: 40px; height: 40px; color: white;"></i>
+        </div>
+        <h1 style="text-align: center;">Digital India</h1>
+        <p class="subtitle" style="text-align: center;">Asset Tracking & Management System</p>
+
+        <form id="loginForm">
+            <div class="input-group">
+                <label for="username">Authorized Username</label>
+                <input type="text" id="username" class="form-input" placeholder="Enter username" required>
+            </div>
+            <div class="input-group">
+                <label for="password">Security Password</label>
+                <input type="password" id="password" class="form-input" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn-glow">
+                Access Portal
+                <i data-lucide="arrow-right-circle"></i>
+            </button>
+        </form>
+
+        <div id="errorMsg"
+            style="color: #fda4af; text-align: center; margin-top: 1.5rem; font-weight: 600; font-size: 0.875rem;">
+        </div>
+
+        <div
+            style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: #94a3b8;">
+            <span>v2.0 PRO</span>
+            <span>Security Compliant</span>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

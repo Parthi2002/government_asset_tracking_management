@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Departments | Admin Portal</title>
+    <link rel="stylesheet" href="../css/style.css?v=2.2">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">
+                <i data-lucide="layout-grid" style="color: white; width: 24px; height: 24px;"></i>
+            </div>
+            <h2>ADMIN PORTAL</h2>
+        </div>
+
+        <nav style="flex: 1;">
+            <ul class="nav-links">
+                <li class="nav-item"><a href="dashboard.html" class="nav-link"><i data-lucide="bar-chart-3"></i>
+                        Overview</a></li>
+                <li class="nav-item"><a href="departments.html" class="nav-link active"><i data-lucide="building-2"></i>
+                        Departments</a></li>
+                <li class="nav-item"><a href="assets.html" class="nav-link"><i data-lucide="plus-square"></i> Asset
+                        Registration</a></li>
+                <li class="nav-item"><a href="tracking.html" class="nav-link"><i data-lucide="route"></i> Tracking &
+                        Logs</a></li>
+                <li class="nav-item"><a href="complaints.html" class="nav-link"><i data-lucide="heart-pulse"></i>
+                        Maintenance</a></li>
+            </ul>
+        </nav>
+
+        <a href="#" onclick="logout()" class="nav-link logout-btn"><i data-lucide="log-out"></i> System Logout</a>
+    </aside>
+
+    <main style="flex: 1; padding: 3rem; overflow-y: auto;">
+        <header style="margin-bottom: 3rem;">
+            <h1 style="font-size: 2rem; color: var(--dark);">Department Master</h1>
+            <p style="color: #64748b; font-weight: 500;">Create and manage organizational divisions</p>
+        </header>
+
+        <div class="card glass-card" style="max-width: 600px; margin-bottom: 3rem;">
+            <h4 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem;">
+                <i data-lucide="plus-circle" style="color: var(--primary);"></i> Add New Department
+            </h4>
+            <form id="deptForm" style="display: flex; gap: 1rem;">
+                <div style="flex: 1;">
+                    <input type="text" id="deptName" class="form-input" placeholder="Department Name (e.g. IT, Health)"
+                        required>
+                </div>
+                <button type="submit" class="btn-glow" style="width: auto;">Register</button>
+            </form>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Department Name</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="deptTableBody"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <script src="../js/auth.js"></script>
+    <script>
+        checkAuth('ADMIN');
+        lucide.createIcons();
+        const deptForm = document.getElementById('deptForm');
+        deptForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('deptName').value;
+            await fetch('http://localhost:8080/api/departments', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name })
+            });
+            deptForm.reset();
+            loadDepts();
+        });
+
+        async function loadDepts() {
+            const res = await fetch('http://localhost:8080/api/departments');
+            const depts = await res.json();
+            const body = document.getElementById('deptTableBody');
+            body.innerHTML = depts.map(d => `
+                <tr>
+                    <td><span style="color: #94a3b8; font-family: monospace;">#${d.id}</span></td>
+                    <td style="font-weight: 700; color: var(--dark);">${d.name}</td>
+                    <td style="text-align: right;">
+                        <button onclick="deleteDept(${d.id})" style="background: none; border: none; color: var(--danger); cursor: pointer; padding: 0.5rem; border-radius: 0.5rem; transition: background 0.2s;">
+                            <i data-lucide="trash-2" style="width: 18px; height: 18px;"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        async function deleteDept(id) {
+            if (confirm('Delete this department?')) {
+                await fetch(`http://localhost:8080/api/departments/${id}`, { method: 'DELETE' });
+                loadDepts();
+            }
+        }
+        loadDepts();
+    </script>
+</body>
+
+</html>

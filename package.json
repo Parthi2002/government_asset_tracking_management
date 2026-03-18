@@ -1,0 +1,13 @@
+{
+  "name": "government-asset-tracking",
+  "version": "1.0.0",
+  "description": "Digital Platform for Government Asset Tracking and Management",
+  "scripts": {
+    "dev": "npx http-server frontend -p 3000 -o",
+    "backend": "cd backend && mvn spring-boot:run",
+    "start": "echo 'To run the full app: 1. Start MySQL. 2. Run npm run dev. 3. Run npm run backend in another terminal.'"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

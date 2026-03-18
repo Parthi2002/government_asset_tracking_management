@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asset Tracking | Admin Portal</title>
+    <link rel="stylesheet" href="../css/style.css?v=2.2">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">
+                <i data-lucide="layout-grid" style="color: white; width: 24px; height: 24px;"></i>
+            </div>
+            <h2>ADMIN PORTAL</h2>
+        </div>
+
+        <nav style="flex: 1;">
+            <ul class="nav-links">
+                <li class="nav-item"><a href="dashboard.html" class="nav-link"><i data-lucide="bar-chart-3"></i>
+                        Overview</a></li>
+                <li class="nav-item"><a href="departments.html" class="nav-link"><i data-lucide="building-2"></i>
+                        Departments</a></li>
+                <li class="nav-item"><a href="assets.html" class="nav-link"><i data-lucide="plus-square"></i> Asset
+                        Registration</a></li>
+                <li class="nav-item"><a href="tracking.html" class="nav-link active"><i data-lucide="route"></i>
+                        Tracking & Logs</a></li>
+                <li class="nav-item"><a href="complaints.html" class="nav-link"><i data-lucide="heart-pulse"></i>
+                        Maintenance</a></li>
+            </ul>
+        </nav>
+
+        <a href="#" onclick="logout()" class="nav-link logout-btn"><i data-lucide="log-out"></i> System Logout</a>
+    </aside>
+
+    <main style="flex: 1; padding: 3rem; overflow-y: auto;">
+        <header style="margin-bottom: 3rem;">
+            <h1 style="font-size: 2rem; color: var(--dark);">Asset Tracking Center</h1>
+            <p style="color: #64748b; font-weight: 500;">Monitor real-time status and deployment of all assets</p>
+        </header>
+
+        <div class="card glass-card" style="margin-bottom: 3rem;">
+            <div style="display: flex; gap: 1.5rem; align-items: flex-end;">
+                <div class="input-group" style="flex: 1; margin-bottom: 0;">
+                    <label>Filter by Client ID</label>
+                    <input type="text" id="searchClient" class="form-input" placeholder="e.g. client1">
+                </div>
+                <div class="input-group" style="flex: 1; margin-bottom: 0;">
+                    <label>Filter by Ministry/Department</label>
+                    <select id="filterDept" class="form-input">
+                        <option value="">All Departments</option>
+                    </select>
+                </div>
+                <button onclick="loadAssets()" class="btn-glow"
+                    style="width: auto; height: 52px; padding: 0 2rem;">Apply Filters</button>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Asset ID</th>
+                        <th>Asset Name</th>
+                        <th>User</th>
+                        <th>Location</th>
+                        <th>Live Status</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="trackingTableBody"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <script src="../js/auth.js"></script>
+    <script>
+        checkAuth('ADMIN');
+        lucide.createIcons();
+
+        async function loadFilters() {
+            const depts = await fetch('http://localhost:8080/api/departments').then(res => res.json());
+            const select = document.getElementById('filterDept');
+            select.innerHTML += depts.map(d => `<option value="${d.name}">${d.name}</option>`).join('');
+        }
+
+        async function loadAssets() {
+            const client = document.getElementById('searchClient').value;
+            const dept = document.getElementById('filterDept').value;
+
+            let url = 'http://localhost:8080/api/assets';
+            if (client) url = `http://localhost:8080/api/assets/client/${client}`;
+            else if (dept) url = `http://localhost:8080/api/assets/dept/${dept}`;
+
+            const assets = await fetch(url).then(res => res.json());
+            const body = document.getElementById('trackingTableBody');
+            body.innerHTML = assets.map(a => `
+                <tr>
+                    <td><span style="font-weight: 800; color: var(--primary);">#${a.assetId}</span></td>
+                    <td>${a.assetName}</td>
+                    <td>${a.clientName}</td>
+                    <td><span style="color: #64748b;">${a.area}</span></td>
+                    <td><span class="badge ${a.status === 'Good' ? 'badge-success' : (a.status === 'Faulty' ? 'badge-danger' : 'badge-warning')}">${a.status}</span></td>
+                    <td style="text-align: right;">
+                        <select onchange="updateStatus(${a.id}, this.value)" class="form-input" style="width: 140px; padding: 0.4rem; font-size: 0.8rem; height: auto;">
+                            <option value="Good" ${a.status === 'Good' ? 'selected' : ''}>Good</option>
+                            <option value="Faulty" ${a.status === 'Faulty' ? 'selected' : ''}>Faulty</option>
+                            <option value="Maintenance" ${a.status === 'Maintenance' ? 'selected' : ''}>Maintenance</option>
+                        </select>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        async function updateStatus(id, status) {
+            await fetch(`http://localhost:8080/api/assets/${id}/status?status=${status}`, { method: 'PATCH' });
+            loadAssets();
+        }
+
+        loadFilters();
+        loadAssets();
+    </script>
+</body>
+
+</html>

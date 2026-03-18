@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Asset Portal</title>
+    <link rel="stylesheet" href="../css/style.css?v=2.2">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">
+                <i data-lucide="layout-grid" style="color: white; width: 24px; height: 24px;"></i>
+            </div>
+            <h2>ADMIN PORTAL</h2>
+        </div>
+
+        <nav style="flex: 1;">
+            <ul class="nav-links">
+                <li class="nav-item">
+                    <a href="dashboard.html" class="nav-link active">
+                        <i data-lucide="bar-chart-3"></i> Overview
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="departments.html" class="nav-link">
+                        <i data-lucide="building-2"></i> Departments
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="assets.html" class="nav-link">
+                        <i data-lucide="plus-square"></i> Asset Registration
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="tracking.html" class="nav-link">
+                        <i data-lucide="route"></i> Tracking & Logs
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="complaints.html" class="nav-link">
+                        <i data-lucide="heart-pulse"></i> Maintenance
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <a href="#" onclick="logout()" class="nav-link logout-btn">
+            <i data-lucide="log-out"></i> System Logout
+        </a>
+    </aside>
+
+    <main style="flex: 1; padding: 3rem; overflow-y: auto;">
+        <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3rem;">
+            <div>
+                <h1 style="font-size: 2rem; color: var(--dark);">Operation Center</h1>
+                <p style="color: #64748b; font-weight: 500;">Welcome back, <span id="adminName"
+                        style="color: var(--primary); font-weight: 700;">Admin</span></p>
+            </div>
+            <div
+                style="background: white; padding: 0.75rem 1.5rem; border-radius: 1rem; box-shadow: var(--card-shadow); display: flex; align-items: center; gap: 1rem;">
+                <div
+                    style="width: 10px; height: 10px; background: var(--success); border-radius: 50%; box-shadow: 0 0 10px var(--success);">
+                </div>
+                <span style="font-weight: 600; font-size: 0.875rem;">System Live</span>
+            </div>
+        </header>
+
+        <section class="stats-container">
+            <div class="stat-item">
+                <div class="stat-icon" style="background: rgba(37, 99, 235, 0.1); color: var(--primary);">
+                    <i data-lucide="building"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="label">Departments</span>
+                    <span class="value" id="deptCount">0</span>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--success);">
+                    <i data-lucide="package"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="label">Global Assets</span>
+                    <span class="value" id="assetCount">0</span>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon" style="background: rgba(239, 68, 68, 0.1); color: var(--danger);">
+                    <i data-lucide="alert-octagon"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="label">Open Issues</span>
+                    <span class="value" id="complaintCount">0</span>
+                </div>
+            </div>
+        </section>
+
+        <div class="card glass-card">
+            <h3 style="margin-bottom: 1.5rem;">Recent Activity Summary</h3>
+            <p style="color: #64748b;">The tracking system is currently monitoring assets across all ministries. All
+                data is synchronized in real-time with the central database.</p>
+        </div>
+    </main>
+
+    <script src="../js/auth.js"></script>
+    <script>
+        checkAuth('ADMIN');
+        lucide.createIcons();
+        document.getElementById('adminName').innerText = localStorage.getItem('fullName') || 'Admin';
+
+        async function loadStats() {
+            try {
+                const [depts, assets, complaints] = await Promise.all([
+                    fetch('http://localhost:8080/api/departments').then(res => res.json()),
+                    fetch('http://localhost:8080/api/assets').then(res => res.json()),
+                    fetch('http://localhost:8080/api/complaints').then(res => res.json())
+                ]);
+                document.getElementById('deptCount').innerText = depts.length;
+                document.getElementById('assetCount').innerText = assets.length;
+                document.getElementById('complaintCount').innerText = complaints.filter(c => c.status === 'Pending').length;
+            } catch (err) {
+                console.error('Error loading stats:', err);
+            }
+        }
+        loadStats();
+    </script>
+</body>
+
+</html>

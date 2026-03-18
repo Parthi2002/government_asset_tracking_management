@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Portal | My Assets</title>
+    <link rel="stylesheet" href="../css/style.css?v=2.2">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="dashboard-layout">
+    <aside class="sidebar" style="background: #0f172a;">
+        <div class="sidebar-logo">
+            <div class="logo-icon" style="background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);">
+                <i data-lucide="user-check" style="color: white; width: 24px; height: 24px;"></i>
+            </div>
+            <h2>CLIENT PORTAL</h2>
+        </div>
+
+        <nav style="flex: 1;">
+            <ul class="nav-links">
+                <li class="nav-item"><a href="dashboard.html" class="nav-link active"><i data-lucide="package"></i> My
+                        Portfolio</a></li>
+                <li class="nav-item"><a href="register-complaint.html" class="nav-link"><i data-lucide="edit-3"></i>
+                        Report Issue</a></li>
+                <li class="nav-item"><a href="complaint-status.html" class="nav-link"><i data-lucide="history"></i>
+                        Request Sync</a></li>
+            </ul>
+        </nav>
+
+        <a href="#" onclick="logout()" class="nav-link logout-btn"><i data-lucide="log-out"></i> End Session</a>
+    </aside>
+
+    <main style="flex: 1; padding: 3rem; overflow-y: auto;">
+        <header style="margin-bottom: 3rem;">
+            <h1 style="font-size: 2rem; color: var(--dark);">My Assigned Assets</h1>
+            <p style="color: #64748b; font-weight: 500;">Authorized inventory for <span id="clientName"
+                    style="color: #6366f1; font-weight: 700;">User</span></p>
+        </header>
+
+        <div class="table-wrapper">
+            <div
+                style="padding: 1.5rem; background: #f8fafc; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; gap: 0.75rem;">
+                <i data-lucide="layers" style="color: #64748b;"></i>
+                <h3 style="font-size: 1rem; color: var(--dark);">Inventory List</h3>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Asset ID</th>
+                        <th>Device Name</th>
+                        <th>Department</th>
+                        <th>Assigned Area</th>
+                        <th>Health Status</th>
+                    </tr>
+                </thead>
+                <tbody id="clientAssetTableBody"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <script src="../js/auth.js"></script>
+    <script>
+        checkAuth('CLIENT');
+        lucide.createIcons();
+        document.getElementById('clientName').innerText = localStorage.getItem('fullName') || 'User';
+
+        async function loadAssets() {
+            const username = localStorage.getItem('username');
+            const res = await fetch(`http://localhost:8080/api/assets/client/${username}`);
+            const assets = await res.json();
+            const body = document.getElementById('clientAssetTableBody');
+            body.innerHTML = assets.map(a => `
+                <tr>
+                    <td><span style="font-weight: 800; color: #6366f1;">#${a.assetId}</span></td>
+                    <td style="font-weight: 600;">${a.assetName}</td>
+                    <td>${a.department ? a.department.name : 'N/A'}</td>
+                    <td><span style="color: #64748b;">${a.area}</span></td>
+                    <td><span class="badge ${a.status === 'Good' ? 'badge-success' : 'badge-danger'}">${a.status}</span></td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+        loadAssets();
+    </script>
+</body>
+
+</html>

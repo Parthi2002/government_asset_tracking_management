@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Issue | Client Portal</title>
+    <link rel="stylesheet" href="../css/style.css?v=2.2">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="dashboard-layout">
+    <aside class="sidebar" style="background: #0f172a;">
+        <div class="sidebar-logo">
+            <div class="logo-icon" style="background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);">
+                <i data-lucide="user-check" style="color: white; width: 24px; height: 24px;"></i>
+            </div>
+            <h2>CLIENT PORTAL</h2>
+        </div>
+
+        <nav style="flex: 1;">
+            <ul class="nav-links">
+                <li class="nav-item"><a href="dashboard.html" class="nav-link"><i data-lucide="package"></i> My
+                        Portfolio</a></li>
+                <li class="nav-item"><a href="register-complaint.html" class="nav-link active"><i
+                            data-lucide="edit-3"></i> Report Issue</a></li>
+                <li class="nav-item"><a href="complaint-status.html" class="nav-link"><i data-lucide="history"></i>
+                        Request Sync</a></li>
+            </ul>
+        </nav>
+
+        <a href="#" onclick="logout()" class="nav-link logout-btn"><i data-lucide="log-out"></i> End Session</a>
+    </aside>
+
+    <main style="flex: 1; padding: 3rem; overflow-y: auto;">
+        <header style="margin-bottom: 3rem;">
+            <h1 style="font-size: 2rem; color: var(--dark);">Service Ticket</h1>
+            <p style="color: #64748b; font-weight: 500;">Fill the form below to report a technical or physical issue</p>
+        </header>
+
+        <div class="card glass-card" style="max-width: 800px; margin: 0 auto;">
+            <form id="complaintForm">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+                    <div class="input-group">
+                        <label>Target Asset</label>
+                        <select id="complaintAsset" class="form-input" required>
+                            <option value="">Syncing your assets...</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Issue Classification</label>
+                        <select id="complaintType" class="form-input" required>
+                            <option value="Hardware Failure">Hardware Failure</option>
+                            <option value="Software Issue">Software Issue</option>
+                            <option value="Routine Maintenance">Routine Maintenance</option>
+                            <option value="Physical Damage">Physical Damage</option>
+                            <option value="Other High Priority">Other High Priority</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Internal Observation Details</label>
+                    <textarea id="complaintDesc" class="form-input" rows="6"
+                        placeholder="Please provide specific details about the malfunction or damage..."
+                        required></textarea>
+                </div>
+                <div style="text-align: right; margin-top: 2rem;">
+                    <button type="submit" class="btn-glow" style="width: auto; padding: 1rem 4rem;">
+                        Deliver Ticket <i data-lucide="send"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script src="../js/auth.js"></script>
+    <script>
+        checkAuth('CLIENT');
+        lucide.createIcons();
+
+        async function loadAssets() {
+            const username = localStorage.getItem('username');
+            const res = await fetch(`http://localhost:8080/api/assets/client/${username}`);
+            const assets = await res.json();
+            const select = document.getElementById('complaintAsset');
+            select.innerHTML = '<option value="">Select Target Device</option>' +
+                assets.map(a => `<option value="${a.id}">${a.assetName} [#${a.assetId}]</option>`).join('');
+        }
+
+        document.getElementById('complaintForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const complaint = {
+                asset: { id: document.getElementById('complaintAsset').value },
+                client: { id: localStorage.getItem('id') },
+                complaintType: document.getElementById('complaintType').value,
+                description: document.getElementById('complaintDesc').value,
+                status: 'Pending'
+            };
+            await fetch('http://localhost:8080/api/complaints', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(complaint)
+            });
+            alert('Ticket has been successfully broadcast to Admin!');
+            window.location.href = 'complaint-status.html';
+        });
+
+        loadAssets();
+    </script>
+</body>
+
+</html>
